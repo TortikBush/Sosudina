@@ -1,8 +1,7 @@
-label chapters_start:
-    return
+
 # game/chapters.rpy
 default persistent.chapter_progress = {
-    "chapter_1": {"unlocked": True, "completed": False, "name": "Анте приносит пойманный дух"},
+    "chapter_1": {"unlocked": False, "completed": False, "name": "Анте приносит пойманный дух"},
     "chapter_2": {"unlocked": False, "completed": False, "name": "Ритуал"},
     "chapter_3": {"unlocked": False, "completed": False, "name": "разговор Анте и Пифона"},
     "chapter_4": {"unlocked": False, "completed": False, "name": "видение"},
@@ -11,6 +10,7 @@ default persistent.chapter_progress = {
     "chapter_7": {"unlocked": False, "completed": False, "name": "поездка"},
     "chapter_8": {"unlocked": False, "completed": False, "name": "разговор Пифона и Ламии"},
 }
+
 
 init python:
     def complete_chapter(chapter_id):
@@ -21,3 +21,14 @@ init python:
             if next_chapter in persistent.chapter_progress:
                 persistent.chapter_progress[next_chapter]["unlocked"] = True
 
+
+default persistent.diary_chapters = []
+
+init python:
+
+    def unlock_diary_chapter(chapter_id):
+
+        if chapter_id not in persistent.diary_chapters:
+            persistent.diary_chapters.append(chapter_id)
+
+        renpy.save_persistent()

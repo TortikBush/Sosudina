@@ -6,7 +6,7 @@ init python:
     config.character_id_prefixes.append('namebox')
 
 screen say(who, what):
-    key "mouseup_1" action [SetVariable("quick_menu_open", False), Return()]
+    # key "mouseup_1" action SetVariable("quick_menu_open", False)
     window:
         id "window"
 

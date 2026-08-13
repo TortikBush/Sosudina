@@ -1,5 +1,8 @@
 
 
+
+default current_chapter = ""
+# default started_from_chapter_menu = False
 # Персонажи
 define p = Character("Пифон", color="#c8c8ff", window_style = "right_window")
 define L = Character("Ламия", color="#ff635e", window_style = "left_window",namebox_style="left_namebox")
@@ -13,14 +16,25 @@ image exi = "exi_taro.png"
 image pifi = "pifon_taro.png"
 image Lami_def = "Lami_def.png"
 
+# label continue_game:
+#     $ chapter = persistent.start_from_chapter
+#     $ persistent.start_from_chapter = ""
+#     jump expression chapter
 
 # Начало игры
-label start:
-    python:
-        if not persistent.first_launch_date:
-            persistent.first_launch_date = renpy.time.strftime("%d.%m.%Y %H:%M")
-            renpy.save_persistent()
 
+label start:
+  
+
+    if return_to_main_menu:
+        $ return_to_main_menu = False
+        $ renpy.call_in_new_context("_main_menu")
+        return
+
+
+
+    scene livingroom
+    $ config.rollback_enabled = False
     scene livingroom
     
     show pifon_book at left
@@ -45,23 +59,28 @@ label start:
 
     p "Очень смешно"
 
-
-# game/script.rpy
-
-##label start:
-  
+    
     jump chapter_1
 
 # Глава 1: Анте приносит пойманный дух
 label chapter_1:
+    $ renpy.notify("CHAPTER 1 STARTED")
+    $ persistent.chapter_progress["chapter_1"]["unlocked"] = True
+    $ renpy.save_persistent()
+    $ persistent.current_chapter = "chapter_1"
+
     scene bg_forest
     "Анте приносит пойманный дух..."
+    "я ебу бабу ягу"
     
     $ complete_chapter("chapter_1")
+    
     jump chapter_2
 
 # Глава 2: Ритуал
 label chapter_2:
+    
+   
     scene bg_temple
     "Ритуал начинается..."
     
@@ -81,6 +100,7 @@ label chapter_3:
     
     $ complete_chapter("chapter_3")
     jump chapter_4
+
 
 # Глава 4: видение
 label chapter_4:
@@ -116,8 +136,14 @@ label chapter_8:
     "разговор Пифона и Ламии..."
     
     $ complete_chapter("chapter_8")
-    jump end_game
+    if started_from_chapter_menu:
+        $ started_from_chapter_menu = False
+        $ return_to_main_menu = True
+        
+    else:
+        jump end_game
 
 label end_game:
     "Конец игры"
+    $ renpy.full_restart()
     return

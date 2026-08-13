@@ -23,12 +23,33 @@ init python:
     if persistent.can_continue is None:
         persistent.can_continue = False
 
+
+
     def clear_all():
 
+        # удалить сохранения
         for slot, *_ in renpy.list_saved_games():
             renpy.unlink_save(slot)
 
+
+        # сбросить главы
+        for chapter in persistent.chapter_progress:
+
+            persistent.chapter_progress[chapter]["completed"] = False
+            persistent.chapter_progress[chapter]["unlocked"] = False
+
+        renpy.save_persistent()
+
+        # сбросить дневник (если он есть)
+        persistent.diary_chapters = []
+
+
+        # убрать кнопку продолжить
         persistent.can_continue = False
+
+
+        # сохранить изменения
+        renpy.save_persistent()
 
 
 
@@ -98,6 +119,7 @@ init python:
         store.hovered_button = None
         renpy.show_screen("character_select")
 
+
 default hovered_button = None
 
 # Быстрое меню (quick_menu.rpy)
@@ -109,7 +131,16 @@ default pref_tab = "screen"
 # Выбор персонажа (character_select.rpy)
 default hovered_character = None
 default character_select = None
+default started_from_chapter_menu = False
+default return_to_main_menu = False
 
+init python:
+
+    def start_chapter_from_menu(chapter_id):
+        store.started_from_chapter_menu = True
+        renpy.hide_screen("chapter_save")
+        renpy.hide_screen("game_menu")
+        renpy.call_in_new_context(chapter_id)
 # Экран помощи (help.rpy)
 
 
@@ -118,6 +149,7 @@ default nav_buttons = [
     ("Сохранения", "save_menu"),
     ("Перейти к", "chapter_save"), 
     ("Аккаунт", "account"),  
+    ("Дневник", "diary"), 
     ("Настройки", "preferences"),
     ("Помощь", "help"),
     ("Об игре", "about"),
@@ -133,13 +165,14 @@ init python:
             "arrow": False
         },
         "Продолжить": {  
-            "size": 135,
+            "size": 135,    
             
             "offset": 0,
             "arrow": False
         },
         "Сохранения": {"offset": 600},
         "Аккаунт": {"offset": 615},
+        "Дневник": {"offset": 620},
         "Настройки": {"offset": 515},
         "Помощь": {"offset": 610},
         "Об игре": {"offset": 630},

@@ -25,15 +25,18 @@ screen chapter_save():
                         $ chapter_num = chapter_id.split("_")[1]
                         
                         frame:
+                            
                             xsize 340
                             ysize 280
                             background "#4a4a4a"
                             
-                            if chapter["unlocked"]:
+                            if  chapter["unlocked"]:
+                              
                                 button:
                                     xfill True
                                     yfill True
-                                    action Jump(chapter_id)
+                                    # action Jump(chapter_id)
+                                    action Function(start_chapter_from_menu, chapter_id)
                                     
                                     vbox:
                                         xalign 0.5
@@ -86,3 +89,4 @@ screen chapter_save():
             
             text "→  листайте вправо/влево  ←" size 18 color "#888888" xalign 0.5 ypos 720
             # game/persistent_data.rpy
+
