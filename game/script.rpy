@@ -34,7 +34,7 @@ label start:
 
 
     scene livingroom
-    $ config.rollback_enabled = False
+    # $ config.rollback_enabled = False
     scene livingroom
     
     show pifon_book at left

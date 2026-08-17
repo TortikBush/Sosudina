@@ -16,11 +16,11 @@ init python:
         renpy.restart_interaction()
 
     def safe_rollback():
-        store.quick_menu_open = False
-        renpy.restart_interaction()
-
         if renpy.can_rollback():
+            store.quick_menu_open = False
             renpy.rollback()
+        else:
+            store.quick_menu_open = False
 
 
 init python:
