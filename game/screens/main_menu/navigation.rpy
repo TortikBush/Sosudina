@@ -131,16 +131,32 @@ default pref_tab = "screen"
 # Выбор персонажа (character_select.rpy)
 default hovered_character = None
 default character_select = None
-default started_from_chapter_menu = False
-default return_to_main_menu = False
+# default started_from_chapter_menu = False
+# default return_to_main_menu = False
 
+
+# init python:
+
+#     def start_chapter_from_menu(chapter_id):
+#         store.started_from_chapter_menu = True
+#         store.quick_menu = True
+#         renpy.hide_screen("chapter_save")
+#         renpy.hide_screen("game_menu")
+#         renpy.call_in_new_context(chapter_id)
+# label start_selected_chapter:
+#     $ chapter_id = selected_chapter
+#     $ selected_chapter = None
+#     jump expression chapter_id
 init python:
 
     def start_chapter_from_menu(chapter_id):
-        store.started_from_chapter_menu = True
-        renpy.hide_screen("chapter_save")
-        renpy.hide_screen("game_menu")
-        renpy.call_in_new_context(chapter_id)
+        store.quick_menu_open = False
+        store.quick_menu = True
+        # renpy.hide_screen("chapter_save")
+        # renpy.hide_screen("game_menu")
+        # # renpy.show_screen("quick_menu")
+        renpy.call(chapter_id)
+
 # Экран помощи (help.rpy)
 
 
@@ -260,6 +276,11 @@ screen navigation():
 
             if name == "Выход":
                 $ btn_action = Quit(confirm=False)
+            elif name == "Перейти к":
+                $ btn_action = [
+                    SetVariable("hovered_button", None),
+                    ShowMenu("chapter_save")
+                ]
             else:
                 $ btn_action = [SetVariable("hovered_button", None), ShowMenu(action_name)]
 

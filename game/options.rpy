@@ -195,3 +195,5 @@ init python:
 ## разделённые дробью.
 
 # define build.itch_project = "renpytom/test-project"
+define config.rollback_enabled = True
+define config.rollback_length = 100

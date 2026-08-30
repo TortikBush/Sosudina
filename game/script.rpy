@@ -1,6 +1,9 @@
 
 
 
+default return_to_main_menu = False
+default started_from_chapter_menu = False
+
 default current_chapter = ""
 # default started_from_chapter_menu = False
 # Персонажи
@@ -24,7 +27,8 @@ image Lami_def = "Lami_def.png"
 # Начало игры
 
 label start:
-  
+    $ config.rollback_enabled = True
+    $ renpy.show_screen("quick_menu")
 
     if return_to_main_menu:
         $ return_to_main_menu = False
@@ -34,7 +38,7 @@ label start:
 
 
     scene livingroom
-    $ config.rollback_enabled = False
+    # $ config.rollback_enabled = False
     scene livingroom
     
     show pifon_book at left
@@ -64,6 +68,8 @@ label start:
 
 # Глава 1: Анте приносит пойманный дух
 label chapter_1:
+    $ renpy.show_screen("quick_menu")
+    $ config.rollback_enabled = True
     $ renpy.notify("CHAPTER 1 STARTED")
     $ persistent.chapter_progress["chapter_1"]["unlocked"] = True
     $ renpy.save_persistent()
@@ -79,8 +85,10 @@ label chapter_1:
 
 # Глава 2: Ритуал
 label chapter_2:
-    
-   
+    $ renpy.show_screen("quick_menu")
+    $ config.rollback_enabled = True
+    $ quick_menu_open = False
+
     scene bg_temple
     "Ритуал начинается..."
     
@@ -89,6 +97,10 @@ label chapter_2:
 
 # Глава 3: разговор Анте и Пифона
 label chapter_3:
+    $ config.rollback_enabled = True
+    $ renpy.show_screen("quick_menu")
+    $ quick_menu_open = False
+  
     scene bg_clearing
     
     menu:
@@ -104,6 +116,10 @@ label chapter_3:
 
 # Глава 4: видение
 label chapter_4:
+    $ config.rollback_enabled = True
+    $ renpy.show_screen("quick_menu")
+    $ quick_menu_open = False
+   
     scene bg_vision
     "Пифон видит странное видение..."
     
@@ -112,6 +128,10 @@ label chapter_4:
 
 # Глава 5: интерактив
 label chapter_5:
+    $ config.rollback_enabled = True
+    $ renpy.show_screen("quick_menu")
+    $ quick_menu_open = False
+
     "интерактив..."
     
     $ complete_chapter("chapter_5")
@@ -119,6 +139,10 @@ label chapter_5:
 
 # Глава 6: Ехидна приносит письмо
 label chapter_6:
+    $ config.rollback_enabled = True
+    $ renpy.show_screen("quick_menu")
+    $ quick_menu_open = False
+  
     "Ехидна приносит письмо..."
     
     $ complete_chapter("chapter_6")
@@ -126,23 +150,40 @@ label chapter_6:
 
 # Глава 7: поездка
 label chapter_7:
+    $ config.rollback_enabled = True
+    $ renpy.show_screen("quick_menu")
+    $ quick_menu_open = False
+   
     "поездка..."
     
     $ complete_chapter("chapter_7")
     jump chapter_8
 
 # Глава 8: разговор Пифона и Ламии
+# label chapter_8:
+#     $ config.rollback_enabled = True
+#     $ quick_menu_open = False
+#     $ renpy.show_screen("quick_menu")
+#     "разговор Пифона и Ламии..."
+    
+#     $ complete_chapter("chapter_8")
+#     if started_from_chapter_menu:
+#         python:
+#             started_from_chapter_menu = False
+#             return_to_main_menu = True
+#         return  
+#     else:
+#         jump end_game
 label chapter_8:
+    $ config.rollback_enabled = True
+    $ renpy.show_screen("quick_menu")
     "разговор Пифона и Ламии..."
     
     $ complete_chapter("chapter_8")
-    if started_from_chapter_menu:
-        $ started_from_chapter_menu = False
-        $ return_to_main_menu = True
-        
-    else:
-        jump end_game
-
+    if store.started_from_chapter_menu:
+        $ store.started_from_chapter_menu = False
+        $ store.return_to_main_menu = True
+        return
 label end_game:
     "Конец игры"
     $ renpy.full_restart()

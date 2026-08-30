@@ -30,3 +30,4 @@
 # Игнорировать временные файлы и кэш
 *.rpyb
 *.rpymc
+.vscode/settings.json
