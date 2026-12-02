@@ -23,6 +23,7 @@ init python:
 
 
 default persistent.diary_chapters = []
+default persistent.current_chapter = "chapter_1"
 
 init python:
 
