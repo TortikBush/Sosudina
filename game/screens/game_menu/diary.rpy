@@ -1,17 +1,26 @@
 # game/screens/game_menu/diary.rpy
-
+default persistent.diary_player_notes = {}
 default persistent.diary_chapters = []
 default diary_tab = "notes"  # notes, messages, items
 
+
 default diary_date = "8158 г. 12.09 16:00"
 default diary_location = "Лес, поле"
-default diary_characters = ["Тот над кем провели ритуал", "Тот кто провел ритуал", "Человек в шляпе", "Неизвестный силуэт"]
+default diary_characters = [
+    "Тот над кем провели ритуал",
+    "Тот кто провел ритуал",
+    "Человек в шляпе",
+    "Неизвестный силуэт",
+]
 default diary_note = "Текст заметки"
+
+
 default chapter_names = {
     "chapter_1": "Глава 1. Ритуал",
     "chapter_2": "Глава 2. Пробуждение",
     "chapter_3": "Глава 3. Побег",
 }
+
 default chapter_texts = {
     "chapter_1": "Здесь будет текст первой главы.",
     "chapter_2": "Здесь будет текст второй главы.",
@@ -21,140 +30,267 @@ default chapter_texts = {
 default diary_messages = [
     "Сообщение 1: Привет!",
     "Сообщение 2: Как дела?",
-    "Сообщение 3: Встретимся завтра."
+    "Сообщение 3: Встретимся завтра.",
 ]
 
 default diary_items = [
     "Ключ от двери",
     "Старая карта",
-    "Фотография"
+    "Фотография",
 ]
 
 
 screen diary():
-    
+    tag menu
 
-        tag menu
+    default editing_note = None
+    default note_draft = ""
 
-        add "gui/overlay/Font_dnevnik.png"
-    
-  
+    add "gui/overlay/Font_dnevnik.png"
 
-        vbox:
+    vbox:
+        xalign 0.5
+        spacing 30
+
+        # Кнопки-вкладки
+        hbox:
             xalign 0.5
-            spacing 30
+            spacing 50
+            xoffset -1040
+            yoffset 50
 
+            button:
+                xsize 520
+                ysize 90
+                style "tab_button"
+                background Transform(
+                    "images/Vkadka_activ.png" if diary_tab == "notes" else "images/Vkladka_passiv.png",
+                    size=(520, 90)
+                )
+                action SetVariable("diary_tab", "notes")
+
+                text "Дневник":
+                    style ("tab_button_text_active" if diary_tab == "notes" else "tab_button_text")
+                    xalign 0.5
+                    yalign 0.5
+
+            button:
+                xsize 520
+                ysize 90
+                style "tab_button"
+                background Transform(
+                    "images/Vkadka_activ.png" if diary_tab == "messages" else "images/Vkladka_passiv.png",
+                    size=(520, 90)
+                )
+                action SetVariable("diary_tab", "messages")
+
+                text "Сообщения":
+                    style ("tab_button_text_active" if diary_tab == "messages" else "tab_button_text")
+                    xalign 0.5
+                    yalign 0.5
+
+            button:
+                xsize 520
+                ysize 90
+                style "tab_button"
+                background Transform(
+                    "images/Vkadka_activ.png" if diary_tab == "items" else "images/Vkladka_passiv.png",
+                    size=(520, 90)
+                )
+                action SetVariable("diary_tab", "items")
+
+                text "Предметы":
+                    style ("tab_button_text_active" if diary_tab == "items" else "tab_button_text")
+                    xalign 0.5
+                    yalign 0.5
+
+            null height 20
+
+        # Содержимое вкладок
+        if diary_tab == "notes":
             hbox:
-                xalign 0.5
-                spacing 50 
-                xoffset -1040
-                yoffset 50   
-            # Кнопки-вкладки
-                button:
-                    xsize 520
-                    ysize 90
-                    style "tab_button"
-                    background Transform(
-                            "images/Vkadka_activ.png" if diary_tab == "notes" else "images/Vkladka_passiv.png",
-                            size=(520, 90)
-                        )
-                    
-                    action SetVariable("diary_tab", "notes")
-                    $ text_style = "tab_button_text_active" if diary_tab == "notes" else "tab_button_text"
-                    
-                    text "Дневник":
-                        style text_style
-                        xalign 0.5
-                        yalign 0.5
-                        
- 
-                        
-                
-                button:
-                    xsize 520
-                    ysize 90
-                    style "tab_button"
-                    background Transform(
-                            "images/Vkadka_activ.png" if diary_tab == "messages" else "images/Vkladka_passiv.png",
-                            size=(520, 90)
-                        )
-                   
-                    
-                    action SetVariable("diary_tab", "messages")
-                    $ text_style = "tab_button_text_active" if diary_tab == "messages" else "tab_button_text"
-                    text "Сообщения":
-                        style text_style
-                        xalign 0.5
-                        yalign 0.5
-                       
-                
-                # Предметы
-                button:
-                    xsize 520
-                    ysize 90
-                    style "tab_button"
-                    background Transform(
-                            "images/Vkadka_activ.png" if diary_tab == "items" else "images/Vkladka_passiv.png",
-                              size=(520, 90)
-                        )
-                    
-                    
-                    action SetVariable("diary_tab", "items")
-                    $ text_style = "tab_button_text_active" if diary_tab == "items" else "tab_button_text"
+                spacing 80
+                xpos 120
+                ypos 180
 
-                    text "Предметы":
-                        style text_style
-                        xalign 0.5
-                        yalign 0.5
-                        
-                    
-                null height 20
-            
-# Содержимое вкладок
-            # Содержимое вкладок
-            if diary_tab == "notes":
-       
-                hbox:
-                    spacing 80
-                    xpos 120
-                    ypos 180
+                # Список глав
+                vbox:
+                    spacing 100
 
-                    # Список глав
-                    vbox:
-                        spacing 100
+                    $ unlocked_chapters = persistent.diary_chapters
+                    $ visible_chapters = ["chapter_1"] + [c for c in unlocked_chapters if c != "chapter_1"]
 
-                        $ persistent.diary_chapters = ["chapter_1"]
+                    for chapter in visible_chapters:
+                        if chapter == "chapter_1":
+                            $ is_active = chapter in unlocked_chapters and current_chapter == chapter
 
-                        for chapter in persistent.diary_chapters:
-
-                            textbutton chapter_names.get(chapter, chapter):
-                                text_size 45
-                                text_color "#ffffff"
+                            button:
+                                style "tab_button"
+                                padding (0, 0)
+                                xysize (450, 180)
+                                xoffset -1115
+                                yoffset -60
                                 action SetVariable("current_chapter", chapter)
+                                sensitive (chapter in unlocked_chapters)
 
-                    # Текст главы
-                    frame:
-                        background None
-                        xsize 1200
-                        ysize 800
+                                fixed:
+                                    xysize (450, 180)
 
-                        text chapter_texts.get(current_chapter, ""):
-                            size 40
-                            color "#ffffff"
-                            font "fronts/NEOTHIC1.ttf"
-                            xalign 0.0
-                            yalign 0.0
+                                    add Transform(
+                                        "gui/tab_active.png" if is_active else "gui/tab_idle.png",
+                                        size=(450, 180)
+                                    )
 
-            elif diary_tab == "messages":
+                                    text "Глава 1":
+                                        style ("tab_button_text_active" if is_active else "tab_button_text")
+                                        xalign 0.5
+                                        yalign 0.5
 
-                pass
+                        else:
+                            textbutton chapter_names.get(chapter, chapter):
+                                xoffset -1000
+                                yoffset -60
+                                text_size 45
+                                text_color "#ffdd80"
+                                text_insensitive_color "#0a7a72"
+                                action SetVariable("current_chapter", chapter)
+                                sensitive (chapter in unlocked_chapters)
 
-            elif diary_tab == "items":
+                # Постоянное место под правую панель.
+                fixed:
+                    xysize (1200, 800)
 
-                pass
+                    if current_chapter == "chapter_1" and "chapter_1" in unlocked_chapters:
+                        viewport:
+                            xysize (1500, 800)
 
-        null height 30
+                            # Двигают всю правую панель, но не кнопку главы.
+                            xoffset -900
+                            yoffset 0
 
-        textbutton "Закрыть":
-            text_size 40
-            action Return()
+                            mousewheel True
+
+                            vbox:
+                                xsize 1500
+
+                                null height 20
+
+                                for note_key in ("chapter_1_people", "chapter_1_location"):
+                                    $ is_people = note_key == "chapter_1_people"
+                                    $ note_text = persistent.diary_player_notes.get(note_key, "")
+
+
+                                    vbox:
+                                        spacing 10
+                                        xsize (1500 if is_people else 1460)
+                                        xoffset (0 if is_people else 40)
+
+                                        if is_people:
+                                            text "Действующие лица ритуала:":
+                                                size 100
+                                                color "#ffdd80"
+
+                                            for person in diary_characters:
+                                                text ("- " + person):
+                                                    size 40
+                                                    color "#ffdd80"
+
+                                        else:
+                                            text ("Локация: " + diary_location):
+                                                size 52
+                                                color "#ffdd80"
+
+                                        # Фон, текст и редактор одной заметки.
+                                        fixed:
+                                            xysize (1050, 250)
+
+                                            add Transform(
+                                                "gui/overlay/note.png",
+                                                size=(1050, 172)
+                                            )
+
+                                            viewport:
+                                                xpos 24
+                                                ypos 62
+                                                xysize (1002, 130 if editing_note == note_key else 164)
+                                                mousewheel "change"
+
+                                                vbox:
+                                                    xsize 1002
+
+                                                    if editing_note == note_key:
+                                                        input:
+                                                            value ScreenVariableInputValue("note_draft")
+                                                            length 240
+                                                            multiline True
+                                                            xmaximum 1002
+                                                            size 32
+                                                            color "#ffdd80"
+                                                            action NullAction()
+                                                    else:
+                                                        text (note_text.replace("{", "{{") if note_text else diary_note):
+                                                            substitute False
+                                                            xmaximum 1002
+                                                            size 32
+                                                            color "#e36b6d"
+
+                                            if editing_note == note_key:
+                                                hbox:
+                                                    xpos 24
+                                                    ypos 202
+                                                    spacing 24
+
+                                                    textbutton "Сохранить":
+                                                        padding (0, 0)
+                                                        text_size 26
+                                                        action [
+                                                            SetDict(persistent.diary_player_notes, note_key, note_draft),
+                                                            Function(renpy.save_persistent),
+                                                            SetScreenVariable("editing_note", None)
+                                                        ]
+
+                                                    textbutton "Отмена":
+                                                        padding (0, 0)
+                                                        text_size 26
+                                                        action SetScreenVariable("editing_note", None)
+
+                                            else:
+                                                # Прозрачная кнопка поверх карандаша на PNG.
+                                                button:
+                                                    xpos 980
+                                                    ypos 0
+                                                    xysize (70, 54)
+                                                    padding (0, 0)
+                                                    background None
+                                                    hover_background None
+                                                    action [
+                                                        SetScreenVariable("note_draft", note_text),
+                                                        SetScreenVariable("editing_note", note_key)
+                                                    ]
+
+                                                    null
+
+                                    if is_people:
+                                        null height 24
+
+                    elif current_chapter != "chapter_1":
+                        frame:
+                            background None
+                            xysize (1200, 800)
+
+                            text chapter_texts.get(current_chapter, ""):
+                                size 40
+                                color "#ffffff"
+                                font "fronts/NEOTHIC1.ttf"
+
+        elif diary_tab == "messages":
+            pass
+
+        elif diary_tab == "items":
+            pass
+
+    null height 30
+
+    textbutton "Закрыть":
+        text_size 40
+        action Return()

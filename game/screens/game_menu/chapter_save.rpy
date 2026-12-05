@@ -36,7 +36,8 @@ screen chapter_save():
                                     xfill True
                                     yfill True
                                     # action Jump(chapter_id)
-                                    action Function(start_chapter_from_menu, chapter_id)
+                                    action Start(chapter_id)
+                                    # action Function(start_chapter_from_menu, chapter_id)
                                     
                                     vbox:
                                         xalign 0.5

@@ -27,6 +27,8 @@ image Lami_def = "Lami_def.png"
 # Начало игры
 
 label start:
+    $ persistent.diary_player_notes = {}
+    $ renpy.save_persistent()
     $ config.rollback_enabled = True
     $ renpy.show_screen("quick_menu")
 
@@ -68,6 +70,7 @@ label start:
 
 # Глава 1: Анте приносит пойманный дух
 label chapter_1:
+    $ unlock_diary_chapter("chapter_1") 
     $ renpy.show_screen("quick_menu")
     $ config.rollback_enabled = True
     $ renpy.notify("CHAPTER 1 STARTED")
