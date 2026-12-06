@@ -26,6 +26,7 @@ import sys
 import textwrap
 import threading
 import traceback
+from collections import deque
 from pathlib import Path
 from time import sleep
 
@@ -522,12 +523,12 @@ def own_main_thread_queue():
     return renpy.version_tuple < (8, 3)
 
 
-_main_thread_queue = []
+_main_thread_queue = deque()
 
 
 def drain_main_thread_queue():
     while _main_thread_queue:
-        fn, args = _main_thread_queue.pop(0)
+        fn, args = _main_thread_queue.popleft()
         fn(*args)
 
 
@@ -656,6 +657,7 @@ def begin_next_checkpoint():
 
 pending_status = None
 show_notify = True
+editor_name = "editor"
 
 
 def notify_status(message):
@@ -695,6 +697,27 @@ def show_pending_status():
 
     renpy.session["_warp_status"] = message
     renpy.exports.notify(message)
+
+
+_original_window_title = None
+
+
+def set_window_title(is_connected):
+    global _original_window_title
+
+    if is_connected:
+        if _original_window_title is None:
+            _original_window_title = renpy.config.window_title or "A Ren'Py Game"
+
+        renpy.config.window_title = (
+            f"{_original_window_title} - {editor_name} (pid {os.getpid()})"
+        )
+    elif _original_window_title is not None:
+        renpy.config.window_title = _original_window_title
+        _original_window_title = None
+
+    if renpy.game.interface is not None:
+        renpy.game.interface.set_window_caption(force=True)
 
 
 def socket_send(message, connection):
@@ -844,8 +867,7 @@ def socket_producer(connection):
         try:
             send(message)
         except ConnectionClosed:
-            # socket is closed, remove the callback
-            renpy.config.all_character_callbacks.remove(fn)
+            pass
 
     renpy.config.all_character_callbacks.append(fn)
 
@@ -853,12 +875,19 @@ def socket_producer(connection):
         try:
             send({"type": "current_label", "label": name})
         except ConnectionClosed:
-            # socket is closed, remove the callback
-            renpy.config.label_callbacks.remove(label_callback)
+            pass
 
     renpy.config.label_callbacks.append(label_callback)
 
-    send({"type": "list_labels", "labels": list(renpy.exports.get_all_labels())})
+    def remove_callbacks():
+        for callbacks, callback in (
+            (renpy.config.all_character_callbacks, fn),
+            (renpy.config.label_callbacks, label_callback),
+        ):
+            if callback in callbacks:
+                callbacks.remove(callback)
+
+    return remove_callbacks
 
 
 def socket_service(path, version, checksum):
@@ -897,8 +926,9 @@ def socket_service(path, version, checksum):
             logger.warning(f"expected welcome, got {reply!r}")
             return False
 
-        global show_notify
+        global show_notify, editor_name
         show_notify = reply.get("notify", True)
+        editor_name = reply.get("app_name") or "editor"
 
         quitting = False
 
@@ -919,15 +949,19 @@ def socket_service(path, version, checksum):
 
         logger.info(f"connected to socket server {path}")
         notify_status("Connected to Ren'Py Launch and Sync")
+        invoke_in_main_thread(set_window_title, True)
 
         stop = False
+        remove_callbacks = socket_producer(connection)
 
         try:
-            socket_producer(connection)
+            labels = list(renpy.exports.get_all_labels())
+            socket_send({"type": "list_labels", "labels": labels}, connection)
             socket_listener(connection)
         except ConnectionClosed as e:
             stop = quitting or not e.reconnect
         finally:
+            invoke_in_main_thread(remove_callbacks)
             renpy.config.quit_callbacks.remove(renpy_warp_quit_callback)
             renpy.config.quit_action = original_quit_action
 
@@ -938,6 +972,7 @@ def socket_service(path, version, checksum):
 
         if not quitting:
             notify_status("Disconnected from Ren'Py Launch and Sync")
+            invoke_in_main_thread(set_window_title, False)
 
         return stop
 

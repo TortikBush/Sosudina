@@ -1,8 +1,10 @@
-# game/screens/game_menu/diary.rpy
+# # game/screens/game_menu/diary.rpy
+init python:
+    from datetime import datetime as diary_datetime
+
 default persistent.diary_player_notes = {}
 default persistent.diary_chapters = []
 default diary_tab = "notes"  # notes, messages, items
-
 
 default diary_date = "8158 г. 12.09 16:00"
 default diary_location = "Лес, поле"
@@ -13,7 +15,6 @@ default diary_characters = [
     "Неизвестный силуэт",
 ]
 default diary_note = "Текст заметки"
-
 
 default chapter_names = {
     "chapter_1": "Глава 1. Ритуал",
@@ -162,16 +163,13 @@ screen diary():
 
                     if current_chapter == "chapter_1" and "chapter_1" in unlocked_chapters:
                         viewport:
-                            xysize (1500, 800)
-
-                            # Двигают всю правую панель, но не кнопку главы.
+                            xysize (2000, 2050)
                             xoffset -900
                             yoffset 0
-
                             mousewheel True
 
                             vbox:
-                                xsize 1500
+                                xsize 2050
 
                                 null height 20
 
@@ -179,11 +177,11 @@ screen diary():
                                     $ is_people = note_key == "chapter_1_people"
                                     $ note_text = persistent.diary_player_notes.get(note_key, "")
 
-
                                     vbox:
                                         spacing 10
-                                        xsize (1500 if is_people else 1460)
-                                        xoffset (0 if is_people else 40)
+                                        # xsize (1500 if is_people else 1460)
+                                        xsize 2050
+                                        xoffset 0
 
                                         if is_people:
                                             text "Действующие лица ритуала:":
@@ -200,75 +198,90 @@ screen diary():
                                                 size 52
                                                 color "#ffdd80"
 
-                                        # Фон, текст и редактор одной заметки.
-                                        fixed:
-                                            xysize (1050, 250)
+                                        # Одинаковая разметка для обеих заметок.
+                                        vbox:
+                                            xsize 2000
+                                            spacing 8
 
-                                            add Transform(
-                                                "gui/overlay/note.png",
-                                                size=(1050, 172)
-                                            )
+                                            fixed:
+                                                xysize (2000, 320)
 
-                                            viewport:
-                                                xpos 24
-                                                ypos 62
-                                                xysize (1002, 130 if editing_note == note_key else 164)
-                                                mousewheel "change"
+                                                add Transform(
+                                                    "gui/overlay/note.png",
+                                                    size=(2000, 320)
+                                                )
 
-                                                vbox:
-                                                    xsize 1002
-
-                                                    if editing_note == note_key:
-                                                        input:
-                                                            value ScreenVariableInputValue("note_draft")
-                                                            length 240
-                                                            multiline True
-                                                            xmaximum 1002
-                                                            size 32
-                                                            color "#ffdd80"
-                                                            action NullAction()
-                                                    else:
-                                                        text (note_text.replace("{", "{{") if note_text else diary_note):
-                                                            substitute False
-                                                            xmaximum 1002
-                                                            size 32
-                                                            color "#e36b6d"
-
-                                            if editing_note == note_key:
-                                                hbox:
+                                                viewport:
                                                     xpos 24
-                                                    ypos 202
-                                                    spacing 24
+                                                    ypos 116
+                                                    xysize (1952, 184)
+                                                    mousewheel "change"
 
-                                                    textbutton "Сохранить":
+                                                    vbox:
+                                                        xsize 1952
+
+                                                        if editing_note == note_key:
+                                                            input:
+                                                                value ScreenVariableInputValue("note_draft")
+                                                                length 540
+                                                                multiline True
+                                                                xmaximum 1952
+                                                                language "anywhere"
+                                                                layout "greedy"
+
+                                                                size 32
+                                                                color "#ffdd80"
+                                                                action NullAction()
+                                                        else:
+                                                            text (note_text.replace("{", "{{") if note_text else diary_note):
+                                                                substitute False
+                                                                xmaximum 1952
+                                                                language "anywhere"
+                                                                layout "greedy"
+                                                                size 32
+                                                                color "#e36b6d"
+
+                                                # Прозрачная кнопка у правого края плашки.
+                                                if editing_note != note_key:
+                                                    button:
+                                                        xalign 1.0
+                                                        ypos 0
+                                                        xysize (110, 82)
                                                         padding (0, 0)
-                                                        text_size 26
+                                                        background None
+                                                        hover_background None
+                                                        focus_mask None
                                                         action [
-                                                            SetDict(persistent.diary_player_notes, note_key, note_draft),
-                                                            Function(renpy.save_persistent),
-                                                            SetScreenVariable("editing_note", None)
+                                                            SetScreenVariable("note_draft", note_text),
+                                                            SetScreenVariable("editing_note", note_key)
                                                         ]
 
-                                                    textbutton "Отмена":
-                                                        padding (0, 0)
-                                                        text_size 26
-                                                        action SetScreenVariable("editing_note", None)
+                                                        null
 
-                                            else:
-                                                # Прозрачная кнопка поверх карандаша на PNG.
-                                                button:
-                                                    xpos 980
-                                                    ypos 0
-                                                    xysize (70, 54)
-                                                    padding (0, 0)
-                                                    background None
-                                                    hover_background None
-                                                    action [
-                                                        SetScreenVariable("note_draft", note_text),
-                                                        SetScreenVariable("editing_note", note_key)
-                                                    ]
+                                            # Этот ряд занимает место даже вне редактирования:
+                                            # «Локация» не сдвигается при открытии редактора.
+                                            fixed:
+                                                xysize (1400, 48)
 
-                                                    null
+                                                if editing_note == note_key:
+                                                    hbox:
+                                                        xpos 24
+                                                        yalign 0.5
+                                                        spacing 32
+
+                                                        textbutton "Сохранить":
+                                                            padding (0, 0)
+                                                            text_size 26
+                                                            action [
+                                                                SetDict(persistent.diary_player_notes, note_key, note_draft),
+                                                                Function(renpy.save_persistent),
+                                                                SetScreenVariable("editing_note", None)
+                                                            ]
+
+                                                        textbutton "Отмена":
+                                                            padding (0, 0)
+                                                            text_size 26
+                                                            action SetScreenVariable("editing_note", None)
 
                                     if is_people:
                                         null height 24
@@ -290,6 +303,46 @@ screen diary():
             pass
 
     null height 30
+        # Игровая дата и время в правом верхнем углу.
+       # Местная дата и время на устройстве игрока.
+    if diary_tab == "notes":
+        $ diary_now = diary_datetime.now()
+        $ diary_year = diary_now.strftime("%Y") + " г"
+        $ diary_day_month = diary_now.strftime("%d.%m")
+        $ diary_time = diary_now.strftime("%H:%M")
+
+        timer 1.0 action Function(renpy.restart_interaction, _update_screens=False) repeat True
+
+        vbox:
+            xalign 0.985
+            xoffset -100
+            ypos 0.09
+            spacing 30
+
+            text diary_year:
+                xalign 0.5
+                xoffset 100
+                yoffset 0
+                size 130
+                color "#ffdd80"
+
+            hbox:
+                xalign 0.5
+                spacing 60
+
+                text diary_day_month:
+                    yalign 0.5
+                    xoffset 50
+                    size 80
+                    color "#4e888b"
+
+                text diary_time:
+                    yalign 0.5
+                    xoffset 50
+                    size 55
+                    color "#4e888b"
+
+
 
     textbutton "Закрыть":
         text_size 40
