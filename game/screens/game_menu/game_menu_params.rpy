@@ -15,8 +15,8 @@ init python:
                 "pos": (670, 1095),
                 "static_pos": (1100, 1091),
                 "static_zoom": 0.485,
-                "image_zoom": 1,      # ← для основной
-                "hover_zoom": 1  
+                "image_zoom": 1, # ← для основной
+                "hover_zoom": 1
             },
             "account": {
                 "light": "images/light.png",
@@ -26,11 +26,11 @@ init python:
                 "static": "images/boddy_for_account.png",
                 "light_pos": (850, 0.95),
                 "light_zoom": 0.5,
-                
+
                 "pos": (570, 1250),
                 "static_pos": (1300, 1221),
                 "static_zoom": 0.885,
-                
+
                 "image_zoom": 0.5
                 # "hover_zoom": 0.3
             }
@@ -54,7 +54,7 @@ init python:
             }
 
         },
-         "dyx": {
+        "dyx": {
             "default": {
                 "light": "images/light.png",
                 "image": "images/Dyx02.png",
@@ -80,9 +80,8 @@ init python:
                 "image_zoom": 0.885
             }
 
-
         },
-         "provodnic": {
+        "provodnic": {
                 "default": {
                     "light": "images/light.png",
                     "image": "images/provodnic02.png",
@@ -107,7 +106,6 @@ init python:
                     "static_zoom": 0.885,
                     "image_zoom":  0.885
                 }
-         
+
             }
         }
-    

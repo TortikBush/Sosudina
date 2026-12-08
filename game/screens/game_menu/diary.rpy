@@ -1,4 +1,3 @@
-
 # # game/screens/game_menu/diary.rpy
 init python:
     from datetime import datetime as diary_datetime
@@ -41,7 +40,6 @@ default diary_items = [
     "Фотография",
 ]
 
-
 screen diary():
     tag menu
 
@@ -58,7 +56,7 @@ screen diary():
         hbox:
             xalign 0.5
             spacing 50
-            xoffset -1040
+            xoffset - 1040
             yoffset 50
 
             button:
@@ -130,8 +128,8 @@ screen diary():
                                 style "tab_button"
                                 padding (0, 0)
                                 xysize (450, 180)
-                                xoffset -1115
-                                yoffset -60
+                                xoffset - 1115
+                                yoffset - 60
                                 action SetVariable("current_chapter", chapter)
                                 sensitive (chapter in unlocked_chapters)
 
@@ -150,8 +148,8 @@ screen diary():
 
                         else:
                             textbutton chapter_names.get(chapter, chapter):
-                                xoffset -1000
-                                yoffset -60
+                                xoffset - 1000
+                                yoffset - 60
                                 text_size 45
                                 text_color "#ffdd80"
                                 text_insensitive_color "#0a7a72"
@@ -165,7 +163,7 @@ screen diary():
                     if current_chapter == "chapter_1" and "chapter_1" in unlocked_chapters:
                         viewport:
                             xysize (2000, 2050)
-                            xoffset -900
+                            xoffset - 900
                             yoffset 0
                             mousewheel True
 
@@ -305,8 +303,7 @@ screen diary():
 
     null height 30
         # Игровая дата и время в правом верхнем углу.
-       # Местная дата и время на устройстве игрока.
-       
+        # Местная дата и время на устройстве игрока.
 
     # Местная дата и время на всех вкладках.
     $ diary_now = diary_datetime.now()
@@ -318,7 +315,7 @@ screen diary():
 
     vbox:
         xalign 0.985
-        xoffset -100
+        xoffset - 100
         ypos 0.09
         spacing 30
 
@@ -348,4 +345,3 @@ screen diary():
     textbutton "Закрыть":
         text_size 40
         action Return()
-
