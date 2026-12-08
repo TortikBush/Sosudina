@@ -1,4 +1,5 @@
 
+
 screen chapter_save():
     tag menu
 
@@ -21,7 +22,8 @@ screen chapter_save():
                 hbox:
                     spacing 25
                     
-                    for chapter_id, chapter in persistent.chapter_progress.items():
+                    for chapter_id in CHAPTER_ORDER:
+                        $ chapter = chapter_flags(chapter_id)
                         $ chapter_num = chapter_id.split("_")[1]
                         
                         frame:
@@ -49,7 +51,7 @@ screen chapter_save():
                                             color "#ffd700"
                                             xalign 0.5
                                         
-                                        text chapter["name"]:
+                                        text chapter_title(chapter_id):
                                             size 24
                                             color "#ffffff"
                                             xalign 0.5
@@ -70,7 +72,7 @@ screen chapter_save():
                                         color "#555"
                                         xalign 0.5
                                     
-                                    text chapter["name"]:
+                                    text chapter_title(chapter_id):
                                         size 24
                                         color "#555"
                                         xalign 0.5
@@ -90,4 +92,5 @@ screen chapter_save():
             
             text "→  листайте вправо/влево  ←" size 18 color "#888888" xalign 0.5 ypos 720
             # game/persistent_data.rpy
+
 

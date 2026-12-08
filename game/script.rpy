@@ -1,48 +1,39 @@
+# game/script.rpy   (ЗАМЕНЯЕТ старый файл)
+# Реплики и порядок событий не менялись. Изменено только «обвязка» глав:
+# вместо 4–5 одинаковых строк в начале каждой главы — begin_chapter(),
+# вместо `complete_chapter` + `jump chapter_N+1` — finish_chapter() +
+# jump expression next_chapter_label().
 
-
-
+# Устаревшие переменные: сейчас нигде не используются, но оставлены, чтобы
+# старые сохранения, где они есть, грузились без сюрпризов.
 default return_to_main_menu = False
 default started_from_chapter_menu = False
 
+# Выбранная вкладка главы в дневнике (экран diary). Не путать с
+# persistent.current_chapter и store.story_chapter (в какой главе игрок).
 default current_chapter = ""
-# default started_from_chapter_menu = False
+
 # Персонажи
 define p = Character("Пифон", color="#c8c8ff", window_style = "right_window")
 define L = Character("Ламия", color="#ff635e", window_style = "left_window",namebox_style="left_namebox")
 
-
-
-
-# Изображения таро 
+# Изображения таро
 image lami = "lami_taro.png"
 image exi = "exi_taro.png"
 image pifi = "pifon_taro.png"
 image Lami_def = "Lami_def.png"
 
-# label continue_game:
-#     $ chapter = persistent.start_from_chapter
-#     $ persistent.start_from_chapter = ""
-#     jump expression chapter
 
 # Начало игры
-
 label start:
     $ persistent.diary_player_notes = {}
     $ renpy.save_persistent()
     $ config.rollback_enabled = True
     $ renpy.show_screen("quick_menu")
-
-    if return_to_main_menu:
-        $ return_to_main_menu = False
-        $ renpy.call_in_new_context("_main_menu")
-        return
-
-
+    $ story_next_chapter = "chapter_1"
 
     scene livingroom
-    # $ config.rollback_enabled = False
-    scene livingroom
-    
+
     show pifon_book at left
 
     p "Что значит нет продолжения?"
@@ -65,128 +56,106 @@ label start:
 
     p "Очень смешно"
 
-    
     jump chapter_1
+
 
 # Глава 1: Анте приносит пойманный дух
 label chapter_1:
-    $ unlock_diary_chapter("chapter_1") 
-    $ renpy.show_screen("quick_menu")
-    $ config.rollback_enabled = True
-    $ renpy.notify("CHAPTER 1 STARTED")
-    $ persistent.chapter_progress["chapter_1"]["unlocked"] = True
-    $ renpy.save_persistent()
-    $ persistent.current_chapter = "chapter_1"
+    $ begin_chapter("chapter_1")
 
     scene bg_forest
     "Анте приносит пойманный дух..."
     "я ебу бабу ягу"
-    
-    $ complete_chapter("chapter_1")
-    
-    jump chapter_2
+
+    # ПРИМЕР работы триггеров (удалите, когда проверите):
+    $ give_item("door_key")             # -> уведомление + реакция react_door_key
+    $ checkpoint("spirit_brought")      # -> уведомление «Дневник обновлён»
+
+    $ finish_chapter("chapter_1")
+    jump expression next_chapter_label("chapter_1")
+
 
 # Глава 2: Ритуал
 label chapter_2:
-    $ renpy.show_screen("quick_menu")
-    $ config.rollback_enabled = True
-    $ quick_menu_open = False
+    $ begin_chapter("chapter_2")
 
     scene bg_temple
     "Ритуал начинается..."
-    
-    $ complete_chapter("chapter_2")
-    jump chapter_3
+
+    $ finish_chapter("chapter_2")
+    jump expression next_chapter_label("chapter_2")
+
 
 # Глава 3: разговор Анте и Пифона
 label chapter_3:
-    $ config.rollback_enabled = True
-    $ renpy.show_screen("quick_menu")
-    $ quick_menu_open = False
-  
+    $ begin_chapter("chapter_3")
+
     scene bg_clearing
-    
+
     menu:
         "Что скажешь?"
         "Да":
+            $ set_flag("ante_agreed")
             "Анте соглашается."
         "Нет":
+            $ set_flag("ante_refused")
             "Анте отказывается."
-    
-    $ complete_chapter("chapter_3")
-    jump chapter_4
+
+    $ finish_chapter("chapter_3")
+    jump expression next_chapter_label("chapter_3")
 
 
 # Глава 4: видение
 label chapter_4:
-    $ config.rollback_enabled = True
-    $ renpy.show_screen("quick_menu")
-    $ quick_menu_open = False
-   
+    $ begin_chapter("chapter_4")
+
     scene bg_vision
     "Пифон видит странное видение..."
-    
-    $ complete_chapter("chapter_4")
-    jump chapter_5
+
+    $ finish_chapter("chapter_4")
+    jump expression next_chapter_label("chapter_4")
+
 
 # Глава 5: интерактив
 label chapter_5:
-    $ config.rollback_enabled = True
-    $ renpy.show_screen("quick_menu")
-    $ quick_menu_open = False
+    $ begin_chapter("chapter_5")
 
     "интерактив..."
-    
-    $ complete_chapter("chapter_5")
-    jump chapter_6
+
+    $ finish_chapter("chapter_5")
+    jump expression next_chapter_label("chapter_5")
+
 
 # Глава 6: Ехидна приносит письмо
 label chapter_6:
-    $ config.rollback_enabled = True
-    $ renpy.show_screen("quick_menu")
-    $ quick_menu_open = False
-  
+    $ begin_chapter("chapter_6")
+
     "Ехидна приносит письмо..."
-    
-    $ complete_chapter("chapter_6")
-    jump chapter_7
+
+    $ finish_chapter("chapter_6")
+    jump expression next_chapter_label("chapter_6")
+
 
 # Глава 7: поездка
 label chapter_7:
-    $ config.rollback_enabled = True
-    $ renpy.show_screen("quick_menu")
-    $ quick_menu_open = False
-   
+    $ begin_chapter("chapter_7")
+
     "поездка..."
-    
-    $ complete_chapter("chapter_7")
-    jump chapter_8
+
+    $ finish_chapter("chapter_7")
+    jump expression next_chapter_label("chapter_7")
+
 
 # Глава 8: разговор Пифона и Ламии
-# label chapter_8:
-#     $ config.rollback_enabled = True
-#     $ quick_menu_open = False
-#     $ renpy.show_screen("quick_menu")
-#     "разговор Пифона и Ламии..."
-    
-#     $ complete_chapter("chapter_8")
-#     if started_from_chapter_menu:
-#         python:
-#             started_from_chapter_menu = False
-#             return_to_main_menu = True
-#         return  
-#     else:
-#         jump end_game
 label chapter_8:
-    $ config.rollback_enabled = True
-    $ renpy.show_screen("quick_menu")
+    $ begin_chapter("chapter_8")
+
     "разговор Пифона и Ламии..."
-    
-    $ complete_chapter("chapter_8")
-    if store.started_from_chapter_menu:
-        $ store.started_from_chapter_menu = False
-        $ store.return_to_main_menu = True
-        return
+
+    $ finish_chapter("chapter_8")
+    jump expression next_chapter_label("chapter_8")     # -> end_game
+
+
 label end_game:
     "Конец игры"
     $ renpy.full_restart()

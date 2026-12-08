@@ -1,3 +1,4 @@
+
 # # game/screens/game_menu/diary.rpy
 init python:
     from datetime import datetime as diary_datetime
@@ -300,50 +301,51 @@ screen diary():
             pass
 
         elif diary_tab == "items":
-            pass
+            use diary_items_tab
 
     null height 30
         # Игровая дата и время в правом верхнем углу.
        # Местная дата и время на устройстве игрока.
-    if diary_tab == "notes":
-        $ diary_now = diary_datetime.now()
-        $ diary_year = diary_now.strftime("%Y") + " г"
-        $ diary_day_month = diary_now.strftime("%d.%m")
-        $ diary_time = diary_now.strftime("%H:%M")
+       
 
-        timer 1.0 action Function(renpy.restart_interaction, _update_screens=False) repeat True
+    # Местная дата и время на всех вкладках.
+    $ diary_now = diary_datetime.now()
+    $ diary_year = diary_now.strftime("%Y") + " г"
+    $ diary_day_month = diary_now.strftime("%d.%m")
+    $ diary_time = diary_now.strftime("%H:%M")
 
-        vbox:
-            xalign 0.985
-            xoffset -100
-            ypos 0.09
-            spacing 30
+    timer 1.0 action Function(renpy.restart_interaction, _update_screens=False) repeat True
 
-            text diary_year:
-                xalign 0.5
-                xoffset 100
-                yoffset 0
-                size 130
-                color "#ffdd80"
+    vbox:
+        xalign 0.985
+        xoffset -100
+        ypos 0.09
+        spacing 30
 
-            hbox:
-                xalign 0.5
-                spacing 60
+        text diary_year:
+            xalign 0.5
+            xoffset 100
+            yoffset 0
+            size 130
+            color "#ffdd80"
 
-                text diary_day_month:
-                    yalign 0.5
-                    xoffset 50
-                    size 80
-                    color "#4e888b"
+        hbox:
+            xalign 0.5
+            spacing 60
 
-                text diary_time:
-                    yalign 0.5
-                    xoffset 50
-                    size 55
-                    color "#4e888b"
+            text diary_day_month:
+                yalign 0.5
+                xoffset 50
+                size 80
+                color "#4e888b"
 
-
+            text diary_time:
+                yalign 0.5
+                xoffset 50
+                size 55
+                color "#4e888b"
 
     textbutton "Закрыть":
         text_size 40
         action Return()
+
